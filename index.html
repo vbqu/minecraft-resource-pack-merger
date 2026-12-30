@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="author" content="vbqu" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>PackWeave • Resource pack merger</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101419;
+        color: #f5f6ef;
+        font: 15px system-ui;
+      }
+      main {
+        max-width: 1050px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header,
+      .row,
+      .actions,
+      label,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 24px 0;
+        justify-content: space-between;
+        color: #aab5bf;
+      }
+      header {
+        border-bottom: 1px solid #293239;
+      }
+      strong {
+        font-size: 21px;
+        color: white;
+        letter-spacing: -0.7px;
+      }
+      b,
+      .mint {
+        color: #acf694;
+      }
+      h1 {
+        font-size: clamp(35px, 6vw, 62px);
+        letter-spacing: -0.055em;
+        margin: 40px 0 8px;
+        line-height: 1.13;
+      }
+      p,
+      small {
+        color: #afbbc5;
+      }
+      p {
+        line-height: 1.6;
+        margin: 0 0 24px;
+      }
+      .packs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      button,
+      input,
+      label {
+        font: inherit;
+        color: inherit;
+        background: #1a2028;
+        border: 1px solid #343d46;
+        border-radius: 9px;
+        padding: 10px 15px;
+      }
+      button,
+      label {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover,
+      label:hover,
+      label:focus-within {
+        border-color: #acf694;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      label {
+        padding: 22px;
+        border-style: dashed;
+        position: relative;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      label span {
+        min-width: 0;
+        flex: 1;
+      }
+      label input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      i {
+        font: 700 18px monospace;
+        background: #2c4232;
+        color: #acf694;
+        padding: 12px;
+        border-radius: 9px;
+      }
+      label:last-child i,
+      .B {
+        background: #39314d;
+        color: #d4beff;
+      }
+      small {
+        display: block;
+        font-weight: 400;
+        margin-top: 5px;
+      }
+      .actions {
+        justify-content: space-between;
+        margin: 18px 0;
+      }
+      #save,
+      .A {
+        background: #acf694;
+        color: #121c13;
+      }
+      section {
+        border: 1px solid #303941;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #151b21;
+      }
+      .row {
+        padding: 15px 19px;
+        border-top: 1px solid #2a333c;
+      }
+      .row:first-child {
+        border: 0;
+        background: #1b222a;
+      }
+      code {
+        flex: 1;
+        min-width: 140px;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+      }
+      .row button {
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+      .row div {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      #status {
+        color: #ffbc9b;
+      }
+      #search {
+        width: min(100%, 230px);
+      }
+      footer {
+        font-size: 13px;
+      }
+      svg {
+        vertical-align: middle;
+        margin-right: 10px;
+      }
+      @media (max-width: 620px) {
+        .packs {
+          grid-template-columns: 1fr;
+        }
+        .row code {
+          flex-basis: 100%;
+        }
+        header {
+          padding: 16px 0;
+        }
+        label {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+            <path fill="#cbb4ff" d="M0 24L16 15L32 24L16 33Z" />
+            <path
+              fill="#acf694"
+              stroke="#101419"
+              stroke-width="2"
+              d="M0 16L16 7L32 16L16 25Z"
+            />
+            <path
+              fill="#acf694"
+              stroke="#101419"
+              stroke-width="2"
+              d="M0 9L16 0L32 9L16 18Z"
+            /></svg
+          >PackWeave</strong
+        ><span>● &nbsp; Runs locally</span>
+      </header>
+      <h1>Two packs. <span class="mint">One ZIP.</span></h1>
+      <p>
+        Merge Minecraft Java resource packs. Pick a winner for each conflict or
+        combine compatible JSON files.
+      </p>
+      <div class="packs">
+        <label
+          ><i>A</i
+          ><span id="a"
+            >Choose first pack<small>Drop a ZIP or click to browse</small></span
+          ><input type="file" accept=".zip" aria-label="Pack A" /></label
+        ><label
+          ><i>B</i
+          ><span id="b"
+            >Choose second pack<small
+              >Drop a ZIP or click to browse</small
+            ></span
+          ><input type="file" accept=".zip" aria-label="Pack B"
+        /></label>
+      </div>
+      <div role="alert" id="status"></div>
+      <div class="actions">
+        <button id="demo">Try example</button><button id="clear">Reset</button
+        ><button id="save" disabled>Download merged ZIP ↓</button>
+      </div>
+      <section>
+        <div class="row">
+          <b id="stats" style="flex: 1">Waiting for both packs</b
+          ><input
+            type="search"
+            id="search"
+            placeholder="Filter conflicts…"
+            aria-label="Filter conflicts"
+          />
+        </div>
+        <div class="row" id="bulk">
+          <code>Apply to all conflicts</code>
+          <div>
+            <button id="allA">Use A</button><button id="allB">Use B</button>
+          </div>
+        </div>
+        <div id="list"></div>
+      </section>
+      <footer>
+        <span>Combine keeps both sets of keys. B wins on shared keys.</span
+        ><span>Built by vbqu</span>
+      </footer>
+    </main>
+    <script src="fflate.js"></script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        packs = [null, null],
+        inputs = [...document.querySelectorAll("input[type=file]")],
+        rev = [0, 0],
+        limit = 64 * 1024 ** 2;
+      const enc = (s) => new TextEncoder().encode(s);
+      let rows = [],
+        names = [];
+      function check(path) {
+        if (
+          path.length > 512 ||
+          path
+            .split("/")
+            .some(
+              (s) =>
+                !s ||
+                /[. ]$|[\\:\x00-\x1f<>?"*|]/.test(s) ||
+                ["__proto__", "constructor", "prototype"].includes(s),
+            )
+        )
+          throw Error("Unsupported ZIP path. Check for empty or unsafe names.");
+      }
+      function read(bytes) {
+        let size = 0,
+          count = 0,
+          seen = new Set();
+        const files = fflate.unzipSync(bytes, {
+          filter: (f) => {
+            if (++count > 5000 || (size += f.originalSize) > limit)
+              throw Error("Pack exceeds 5,000 entries or 64 MiB expanded.");
+            if (f.name.endsWith("/")) return false;
+            check(f.name);
+            if (seen.has(f.name)) throw Error("Duplicate file in ZIP.");
+            seen.add(f.name);
+            return true;
+          },
+        });
+        if (!Object.hasOwn(files, "pack.mcmeta"))
+          throw Error("Select a Java pack with pack.mcmeta at the ZIP root.");
+        if (!json(files["pack.mcmeta"])?.pack)
+          throw Error("Invalid pack.mcmeta. Expected JSON with a pack field.");
+        return files;
+      }
+      function json(data) {
+        try {
+          const o = JSON.parse(
+            new TextDecoder("utf-8", { fatal: true }).decode(data),
+          );
+          if (o && typeof o === "object" && !Array.isArray(o)) return o;
+        } catch {}
+      }
+      function combine(path, a, b) {
+        if (
+          !/^assets\/[^/]+\/(lang\/[^/]+|sounds)\.json$/.test(path) ||
+          a.length + b.length > 2000000
+        )
+          return;
+        const x = json(a),
+          y = json(b);
+        if (x && y) return enc(JSON.stringify({ ...x, ...y }, null, 2) + "\n");
+      }
+      function refresh() {
+        const [a, b] = packs;
+        rows = [];
+        names = [];
+        $("search").value = "";
+        packs.forEach((p, i) => {
+          const el = $(i ? "b" : "a");
+          el.textContent = p
+            ? p.name
+            : "Choose " + (i ? "second" : "first") + " pack";
+          const sub = document.createElement("small");
+          sub.textContent = p
+            ? Object.keys(p.data).length + " files · Click to replace"
+            : "Drop a ZIP or click to browse";
+          el.append(sub);
+        });
+        if (a && b) {
+          names = [
+            ...new Set([...Object.keys(a.data), ...Object.keys(b.data)]),
+          ].sort();
+          for (const path of names) {
+            const x = a.data[path],
+              y = b.data[path];
+            if (
+              x &&
+              y &&
+              (x.length !== y.length || !x.every((v, i) => y[i] === v))
+            )
+              rows.push({ path, choice: "B", mix: combine(path, x, y) });
+          }
+        }
+        $("stats").textContent = names.length
+          ? names.length + " output files · " + rows.length + " conflicts"
+          : "Waiting for both packs";
+        $("save").disabled = !names.length;
+        $("bulk").style.display = rows.length ? "flex" : "none";
+        render();
+      }
+      function render() {
+        const list = $("list");
+        list.replaceChildren();
+        const filtered = rows.filter((r) =>
+          r.path.toLowerCase().includes($("search").value.toLowerCase()),
+        );
+        if (!filtered.length && names.length)
+          list.textContent = rows.length
+            ? "No matching paths."
+            : "All files merge automatically.";
+        for (const r of filtered) {
+          const line = document.createElement("div"),
+            title = document.createElement("code"),
+            buttons = document.createElement("div");
+          line.className = "row";
+          title.textContent = r.path;
+          const info = document.createElement("small");
+          info.textContent = packs
+            .map(
+              (p, i) =>
+                (i ? "B" : "A") +
+                " · " +
+                p.data[r.path].length.toLocaleString("en-US") +
+                " bytes",
+            )
+            .join("     /     ");
+          title.append(info);
+          for (const opt of r.mix ? ["A", "B", "Combine"] : ["A", "B"]) {
+            const btn = document.createElement("button");
+            btn.textContent = opt;
+            btn.onclick = () => {
+              r.choice = opt;
+              paint();
+            };
+            buttons.append(btn);
+          }
+          function paint() {
+            for (const btn of buttons.children) {
+              const selected = btn.textContent === r.choice;
+              btn.className = selected ? (r.choice === "B" ? "B" : "A") : "";
+              btn.setAttribute("aria-pressed", selected);
+            }
+          }
+          paint();
+          line.append(title, buttons);
+          list.append(line);
+        }
+      }
+      async function load(file, i) {
+        if (!file) return;
+        const id = ++rev[i];
+        packs[i] = null;
+        refresh();
+        $("status").textContent = "";
+        try {
+          if (file.size > limit) throw Error("Choose a ZIP under 64 MiB.");
+          const data = read(new Uint8Array(await file.arrayBuffer()));
+          if (id === rev[i]) {
+            packs[i] = { name: file.name, data };
+            refresh();
+          }
+        } catch (e) {
+          if (id === rev[i])
+            $("status").textContent =
+              "Pack " + (i ? "B" : "A") + " — " + e.message;
+        }
+      }
+      inputs.forEach((input, i) => {
+        input.onchange = () => {
+          load(input.files[0], i);
+          input.value = "";
+        };
+        const zone = input.parentElement;
+        zone.ondragover = (e) => e.preventDefault();
+        zone.ondrop = (e) => {
+          e.preventDefault();
+          load(e.dataTransfer.files[0], i);
+        };
+      });
+      $("search").oninput = render;
+      for (const opt of ["A", "B"])
+        $("all" + opt).onclick = () => {
+          rows.forEach((r) => (r.choice = opt));
+          render();
+        };
+      $("clear").onclick = () => {
+        packs.fill(null);
+        rev[0]++;
+        rev[1]++;
+        $("status").textContent = "";
+        refresh();
+      };
+      $("demo").onclick = () => {
+        $("clear").click();
+        for (const [i, name] of ["Willow", "Dusk"].entries()) {
+          const key = name.toLowerCase();
+          packs[i] = {
+            name: name + ".zip",
+            data: read(
+              fflate.zipSync({
+                "pack.mcmeta": enc(
+                  JSON.stringify({
+                    pack: { description: name, pack_format: 18 },
+                  }),
+                ),
+                "assets/weave/lang/en_us.json": enc(
+                  JSON.stringify({ title: name, [key]: name }),
+                ),
+                "assets/weave/sounds.json": enc(
+                  JSON.stringify({ [key]: { sounds: [] } }),
+                ),
+                ["assets/weave/lang/" + (i ? "fr_fr" : "de_de") + ".json"]:
+                  enc("{}"),
+              }),
+            ),
+          };
+        }
+        refresh();
+      };
+      $("save").onclick = () => {
+        try {
+          const out = Object.assign(
+            Object.create(null),
+            packs[0].data,
+            packs[1].data,
+          );
+          for (const r of rows)
+            out[r.path] =
+              r.choice === "Combine"
+                ? r.mix
+                : packs[Number(r.choice === "B")].data[r.path];
+          const link = document.createElement("a");
+          link.download = "PackWeave.zip";
+          link.href = URL.createObjectURL(
+            new Blob([fflate.zipSync(out, { level: 1 })], {
+              type: "application/zip",
+            }),
+          );
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        } catch (e) {
+          $("status").textContent = e.message;
+        }
+      };
+      refresh();
+    </script>
+  </body>
+</html>
