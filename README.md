@@ -1,8 +1,8 @@
-# PackWeave
+# Minecraft Resource Pack Merger · PackWeave
 
 Merge two Minecraft Java resource packs in your browser. Keep the textures from one pack, the translations from another, and see every overlapping file before you export.
 
-**[Download the ZIP](https://github.com/vbqu/PackWeave/archive/refs/heads/main.zip)** · MIT · by [vbqu](https://github.com/vbqu)
+**[Download the ZIP](https://github.com/vbqu/minecraft-resource-pack-merger/archive/refs/heads/main.zip)** · MIT · by [vbqu](https://github.com/vbqu)
 
 ![PackWeave showing two example packs with combined translations and sound definitions](preview.png)
 
